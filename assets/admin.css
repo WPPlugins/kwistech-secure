@@ -1,0 +1,414 @@
+/*
+ * Kwistech Secure — admin styles.
+ *
+ * Constraints (SSDLC §17.1, WCAG 2.2 AA):
+ *  - Every foreground/background pair below meets at least 4.5:1 for body text and 3:1 for
+ *    UI component boundaries. Status is carried by a word and a glyph as well as colour, so
+ *    the palette is reinforcement, never the message (1.4.1).
+ *  - Focus is always visible, and the indicator is thicker than the browser default so it
+ *    survives WordPress's own admin styles (2.4.7, 2.4.11).
+ *  - No fixed heights; everything reflows at 320px and at 200% zoom (1.4.10, 1.4.4).
+ *  - Motion is opt-out via prefers-reduced-motion (2.3.3).
+ *
+ * No web fonts, no external assets, no third-party CSS.
+ */
+
+.kwistech-secure-wrap {
+	--kwistech-secure-ink: #1d2327;
+	--kwistech-secure-ink-soft: #50575e;
+	--kwistech-secure-line: #c3c4c7;
+	--kwistech-secure-surface: #fff;
+	--kwistech-secure-surface-alt: #f6f7f7;
+
+	--kwistech-secure-pass-bg: #edfaef;
+	--kwistech-secure-pass-line: #2f6f3b;
+	--kwistech-secure-pass-ink: #14481f;
+
+	--kwistech-secure-fail-bg: #fcefef;
+	--kwistech-secure-fail-line: #9b2c2c;
+	--kwistech-secure-fail-ink: #6b1a1a;
+
+	--kwistech-secure-unknown-bg: #fdf6e3;
+	--kwistech-secure-unknown-line: #8a6116;
+	--kwistech-secure-unknown-ink: #5c400d;
+
+	--kwistech-secure-off-bg: #f0f0f1;
+	--kwistech-secure-off-line: #6b7177;
+	--kwistech-secure-off-ink: #3c434a;
+
+	max-width: 60rem;
+	color: var(--kwistech-secure-ink);
+}
+
+.kwistech-secure-lede {
+	font-size: 1rem;
+	line-height: 1.6;
+	max-width: 50rem;
+}
+
+/* ---------------------------------------------------------------- cards */
+
+.kwistech-secure-card {
+	background: var(--kwistech-secure-surface);
+	border: 1px solid var(--kwistech-secure-line);
+	border-radius: 4px;
+	padding: 1rem 1.25rem 1.25rem;
+	margin: 1.25rem 0;
+}
+
+.kwistech-secure-card__title {
+	margin-top: 0;
+	font-size: 1.05rem;
+	line-height: 1.4;
+}
+
+/* --------------------------------------------------------------- status */
+
+.kwistech-secure-chip {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.35em;
+	padding: 0.15em 0.6em;
+	border: 1px solid;
+	border-radius: 999px;
+	font-size: 0.8125rem;
+	font-weight: 600;
+	line-height: 1.6;
+	white-space: nowrap;
+}
+
+.kwistech-secure-chip__icon {
+	font-weight: 700;
+}
+
+.kwistech-secure-chip--pass {
+	background: var(--kwistech-secure-pass-bg);
+	border-color: var(--kwistech-secure-pass-line);
+	color: var(--kwistech-secure-pass-ink);
+}
+
+.kwistech-secure-chip--fail {
+	background: var(--kwistech-secure-fail-bg);
+	border-color: var(--kwistech-secure-fail-line);
+	color: var(--kwistech-secure-fail-ink);
+}
+
+.kwistech-secure-chip--unknown {
+	background: var(--kwistech-secure-unknown-bg);
+	border-color: var(--kwistech-secure-unknown-line);
+	color: var(--kwistech-secure-unknown-ink);
+}
+
+.kwistech-secure-chip--off {
+	background: var(--kwistech-secure-off-bg);
+	border-color: var(--kwistech-secure-off-line);
+	color: var(--kwistech-secure-off-ink);
+}
+
+/* --------------------------------------------------------------- fields */
+
+.kwistech-secure-field {
+	margin: 0 0 1.1rem;
+}
+
+.kwistech-secure-field label {
+	display: block;
+	font-weight: 600;
+	margin-bottom: 0.25rem;
+}
+
+.kwistech-secure-field--check {
+	display: grid;
+	grid-template-columns: auto 1fr;
+	gap: 0.15rem 0.5rem;
+	align-items: start;
+}
+
+.kwistech-secure-field--check input[type="checkbox"] {
+	margin-top: 0.3rem;
+}
+
+.kwistech-secure-field--check label {
+	margin-bottom: 0;
+	font-weight: 600;
+}
+
+.kwistech-secure-field--check .description {
+	grid-column: 2;
+	margin-top: 0.15rem;
+}
+
+.kwistech-secure-field .description {
+	max-width: 44rem;
+	line-height: 1.5;
+	color: var(--kwistech-secure-ink-soft);
+}
+
+.kwistech-secure-control {
+	border-top: 1px solid var(--kwistech-secure-line);
+	padding: 1rem 0 0.5rem;
+	display: grid;
+	grid-template-columns: minmax(7rem, auto) 1fr;
+	gap: 0.25rem 1rem;
+	align-items: start;
+}
+
+.kwistech-secure-control:first-of-type {
+	border-top: 0;
+	padding-top: 0;
+}
+
+.kwistech-secure-control__status {
+	padding-top: 0.15rem;
+}
+
+.kwistech-secure-control__detail {
+	grid-column: 2;
+	margin: 0.25rem 0 0;
+	color: var(--kwistech-secure-ink-soft);
+	line-height: 1.5;
+	max-width: 44rem;
+}
+
+/* --------------------------------------------------------------- tables */
+
+.kwistech-secure-table {
+	margin: 0.75rem 0 1rem;
+}
+
+.kwistech-secure-table th,
+.kwistech-secure-table td {
+	vertical-align: top;
+	line-height: 1.5;
+}
+
+.kwistech-secure-table--receipt th {
+	width: 16rem;
+}
+
+/*
+ * Form tables.
+ *
+ * The bug this fixes: WordPress's own `.regular-text` is a fixed 25em and `.large-text` is
+ * width:100%. Put both in one table and the fixed one claims its 25em first, leaving the
+ * percentage one whatever is left — which was about 40px. Never mix fixed and percentage
+ * input widths inside a table. Here the columns are declared and every input simply fills
+ * its cell.
+ */
+
+.kwistech-secure-scroll {
+	overflow-x: auto;
+	/* A scrollable region must be keyboard-focusable (WCAG 2.1.1); make that visible. */
+	scrollbar-gutter: stable;
+}
+
+.kwistech-secure-scroll:focus-visible {
+	outline: 3px solid #2271b1;
+	outline-offset: 2px;
+}
+
+.kwistech-secure-exceptions {
+	/* Below this the fields stop being usable, so scroll rather than crush them. */
+	min-width: 46rem;
+	table-layout: fixed;
+}
+
+.kwistech-secure-exceptions .kwistech-secure-col--item {
+	width: 21%;
+}
+
+.kwistech-secure-exceptions .kwistech-secure-col--reason {
+	width: 33%;
+}
+
+.kwistech-secure-exceptions .kwistech-secure-col--by {
+	width: 18%;
+}
+
+.kwistech-secure-exceptions .kwistech-secure-col--date {
+	width: 14%;
+}
+
+.kwistech-secure-exceptions input[type="text"],
+.kwistech-secure-exceptions input[type="date"] {
+	width: 100%;
+	min-width: 0;
+	max-width: 100%;
+	box-sizing: border-box;
+	margin: 0;
+}
+
+.kwistech-secure-exceptions td,
+.kwistech-secure-exceptions th {
+	padding: 0.5rem 0.6rem;
+}
+
+.kwistech-secure-exceptions input::placeholder {
+	/* Placeholders here are examples, not labels — every field has a real <label>. */
+	color: var(--kwistech-secure-ink-soft);
+	opacity: 0.75;
+	font-style: italic;
+}
+
+.kwistech-secure-context {
+	white-space: pre-wrap;
+	word-break: break-word;
+	max-width: 34rem;
+	margin: 0.4rem 0 0;
+	padding: 0.5rem;
+	background: var(--kwistech-secure-surface-alt);
+	border: 1px solid var(--kwistech-secure-line);
+	font-size: 0.75rem;
+}
+
+.kwistech-secure-hash,
+.kwistech-secure-endpoint,
+.kwistech-secure-secret {
+	display: inline-block;
+	word-break: break-all;
+	max-width: 100%;
+	padding: 0.2em 0.4em;
+	background: var(--kwistech-secure-surface-alt);
+	border: 1px solid var(--kwistech-secure-line);
+	border-radius: 3px;
+	font-size: 0.8125rem;
+}
+
+.kwistech-secure-secret {
+	font-size: 1rem;
+	letter-spacing: 0.06em;
+}
+
+.kwistech-secure-secret--uri {
+	font-size: 0.75rem;
+	letter-spacing: 0;
+}
+
+/* ---------------------------------------------------------------- lists */
+
+.kwistech-secure-tally {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 1.5rem;
+	margin: 0 0 1rem;
+	padding: 0;
+	list-style: none;
+}
+
+.kwistech-secure-tally strong {
+	font-size: 1.5rem;
+	display: block;
+	line-height: 1.2;
+}
+
+.kwistech-secure-list,
+.kwistech-secure-steps {
+	max-width: 48rem;
+	line-height: 1.6;
+}
+
+.kwistech-secure-list {
+	list-style: disc;
+	margin-left: 1.5rem;
+}
+
+.kwistech-secure-steps li {
+	margin-bottom: 0.6rem;
+}
+
+.kwistech-secure-inline-form {
+	display: inline;
+}
+
+/* ------------------------------------------------------------- recovery */
+
+.kwistech-secure-recovery {
+	border: 2px solid var(--kwistech-secure-unknown-line);
+	background: var(--kwistech-secure-unknown-bg);
+	color: var(--kwistech-secure-unknown-ink);
+	padding: 1rem 1.25rem;
+	border-radius: 4px;
+	margin-bottom: 1.25rem;
+}
+
+.kwistech-secure-recovery h3 {
+	margin-top: 0;
+}
+
+.kwistech-secure-recovery__list {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem 1.25rem;
+	list-style: none;
+	margin: 0.75rem 0 0;
+	padding: 0;
+}
+
+.kwistech-secure-recovery__list code {
+	font-size: 1rem;
+	letter-spacing: 0.05em;
+	background: var(--kwistech-secure-surface);
+	border: 1px solid var(--kwistech-secure-unknown-line);
+	padding: 0.2em 0.5em;
+	border-radius: 3px;
+}
+
+/* ------------------------------------------------------------ shortcode */
+
+.kwistech-secure-shortcode {
+	max-width: 40rem;
+	line-height: 1.6;
+}
+
+/* ---------------------------------------------------------------- focus */
+
+.kwistech-secure-wrap :focus-visible,
+.kwistech-secure-shortcode :focus-visible {
+	outline: 3px solid #2271b1;
+	outline-offset: 2px;
+	box-shadow: none;
+}
+
+/* -------------------------------------------------------- accommodation */
+
+@media (prefers-reduced-motion: reduce) {
+	.kwistech-secure-wrap *,
+	.kwistech-secure-shortcode * {
+		animation-duration: 0.01ms !important;
+		animation-iteration-count: 1 !important;
+		transition-duration: 0.01ms !important;
+	}
+}
+
+@media (prefers-contrast: more) {
+	.kwistech-secure-chip {
+		border-width: 2px;
+	}
+}
+
+@media (max-width: 600px) {
+	.kwistech-secure-control {
+		grid-template-columns: 1fr;
+	}
+
+	.kwistech-secure-control__detail,
+	.kwistech-secure-field--check .description {
+		grid-column: 1;
+	}
+
+	.kwistech-secure-table--receipt th {
+		width: auto;
+	}
+}
+
+/* ------------------------------------------------------- add-on notice */
+
+/*
+ * The one advert in this plugin. Styled to read as information rather than as a problem:
+ * WordPress's own notice chrome supplies the blue left border, and nothing here makes it
+ * louder than the warnings above it, which are about the site rather than about us.
+ *
+ * Deliberately no rules of its own since 1.6.0. The notice was cut to a heading, one
+ * sentence, a link and a dismiss control, and every one of those is styled by WordPress
+ * already. A bullet list that needed its own spacing was a sign the notice was too big.
+ */
