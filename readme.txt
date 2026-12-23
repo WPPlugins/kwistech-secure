@@ -2,13 +2,13 @@
 Contributors: kwistech
 Tags: security, two-factor authentication, login security, limit login attempts, hardening
 Requires at least: 6.2
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.6.1
+Stable tag: 1.7.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Two-factor sign-in, login lockout and ten more hardening controls, with an activity log. Free, no account, no tracking.
+Two-factor sign-in, login lockout, ten more hardening controls and a cyber insurance checklist. Free, no account, no tracking.
 
 == Description ==
 
@@ -52,6 +52,11 @@ own server, and it never contacts anybody.
 **An append-only activity log** records every setting change with the old value, the new
 value, who made it, from what address, and when. There is no edit path and no single-row
 delete; the only removal is the scheduled retention sweep, which logs itself.
+
+**A cyber insurance questions page** lists seven things insurers often ask about a website, such
+as multi-factor sign-in, updates, backups and who has access. Each shows what your site can
+answer today and what you need to find out yourself. When the plugin cannot know, it says
+unknown and why.
 
 = What it does not do =
 
@@ -121,7 +126,8 @@ Switch off any individual control that duplicates something you already have.
 = My insurer or a client asked how my website is secured. Does this help? =
 
 It helps you put common controls in place, such as two-factor sign-in for administrators, and
-the dashboard shows which ones are on. The activity log records who changed a setting and
+the dashboard shows which ones are on. **Kwistech Secure → Insurance Questions** goes through
+seven common questions and shows what your site can answer for each. The activity log records who changed a setting and
 when. It covers your WordPress site only: questions about email, laptops, staff or your
 network need answers from elsewhere, and no plugin can promise that an insurer will be
 satisfied.
@@ -159,6 +165,14 @@ A security plugin you cannot read is a security plugin you cannot check.
    and from where. It cannot be edited or deleted from the admin.
 
 == Changelog ==
+
+= 1.7.0 =
+* New **Insurance Questions** screen. It lists seven things cyber insurers often ask about a
+  website and shows what this site can answer, what needs attention and what you have to find
+  out yourself. It is free and complete, saves nothing and contacts nobody.
+* The screen ends with one sentence and a link about the paid report. It is hidden if you have
+  the add-on or have chosen "do not show this again" on the dashboard notice.
+* Tested with WordPress 7.2.
 
 = 1.6.1 =
 * Fixed the dashboard stating "Nine local hardening controls" while listing twelve. The
@@ -257,6 +271,10 @@ A security plugin you cannot read is a security plugin you cannot check.
 * Initial release.
 
 == Upgrade Notice ==
+
+= 1.7.0 =
+Adds a free screen showing how this site would answer common cyber insurance questions. No
+change to any hardening control, setting or stored data.
 
 = 1.6.1 =
 Corrects the number of controls stated on the dashboard. No change to any hardening control,

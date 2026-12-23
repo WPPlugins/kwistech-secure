@@ -1,6 +1,6 @@
 <?php
 /**
- * The one place this plugin mentions the paid add-on.
+ * The one notice this plugin shows about the paid add-on.
  *
  * Upselling from a directory-hosted plugin is permitted and routinely done badly, so the
  * constraints here are deliberate and each one is a rejection reason somewhere in the plugin
@@ -11,6 +11,10 @@
  *     this plugin owns. Guideline 11 is explicit that a plugin must not hijack the admin
  *     area, and an advert on a screen the operator did not come to for this plugin is
  *     exactly that.
+ *     Since 1.7.0 the insurance questions screen also ends with one plain sentence and a
+ *     text link, where "can I have this in writing?" is the reader's own next question. It is
+ *     page text, not a notice, and `is_wanted()` hides it in every case that hides the notice,
+ *     including after "do not show this again".
  *   - **Four lines.** A heading, one sentence, one call to action and a dismiss control. The
  *     1.5.0 version of this notice was scoped correctly but ran to a heading, two paragraphs,
  *     a four-item list and a price paragraph on all four of this plugin's screens.
@@ -87,15 +91,22 @@ final class Addon_Notice {
 	 * @return bool
 	 */
 	public static function should_render(): bool {
+		return self::on_own_screen() && self::is_wanted();
+	}
+
+	/**
+	 * May the add-on be mentioned to this user at all, whatever the screen?
+	 *
+	 * @since 1.7.0
+	 *
+	 * @return bool
+	 */
+	public static function is_wanted(): bool {
 		if ( ! Guard::can_manage() ) {
 			return false;
 		}
 
 		if ( self::is_addon_active() || self::is_dismissed() ) {
-			return false;
-		}
-
-		if ( ! self::on_own_screen() ) {
 			return false;
 		}
 
