@@ -3,7 +3,7 @@
  * Plugin Name:       Kwistech Secure
  * Plugin URI:        https://kwistech.ca/kwistech-secure
  * Description:       Twelve local hardening controls with an audit trail: two-factor sign-in, login rate limiting, a custom sign-in URL, username-discovery blocking, security response headers, an enforced password policy, XML-RPC off, file editor disabled, and version fingerprints removed. No account, no telemetry, no third-party requests.
- * Version:           1.6.0
+ * Version:           1.6.1
  * Requires at least: 6.2
  * Requires PHP:      7.4
  * Author:            Kwistech
@@ -50,7 +50,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-const VERSION      = '1.6.0';
+const VERSION      = '1.6.1';
 const MIN_PHP      = '7.4';
 const MIN_WP       = '6.2';
 const OPTION_GROUP = 'kwistech_secure';

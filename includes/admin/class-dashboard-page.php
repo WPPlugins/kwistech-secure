@@ -48,7 +48,28 @@ final class Dashboard_Page {
 			<h1><?php esc_html_e( 'Kwistech Secure', 'kwistech-secure' ); ?></h1>
 
 			<p class="kwistech-secure-lede">
-				<?php esc_html_e( 'Nine local hardening controls for this WordPress site. Free, with no licence and no account, and it sends nothing anywhere.', 'kwistech-secure' ); ?>
+				<?php
+				/*
+				 * Counted, not written down. This line read "Nine" from 1.0.0 until 1.6.0,
+				 * having been missed when 1.4.0 added three controls — so the dashboard spent
+				 * three releases stating a number the table directly beneath it contradicted.
+				 * On a plugin whose entire pitch is that it reports your posture accurately,
+				 * that is the worst possible place to be wrong. Deriving it from the registry
+				 * means the next control to be added cannot reintroduce the bug.
+				 */
+				printf(
+					esc_html(
+						/* translators: %d: number of hardening controls this plugin provides. */
+						_n(
+							'%d local hardening control for this WordPress site. Free, with no licence and no account, and it sends nothing anywhere.',
+							'%d local hardening controls for this WordPress site. Free, with no licence and no account, and it sends nothing anywhere.',
+							count( $report ),
+							'kwistech-secure'
+						)
+					),
+					(int) count( $report )
+				);
+				?>
 			</p>
 
 			<?php Ui::open_card( __( 'Hardening at a glance', 'kwistech-secure' ) ); ?>

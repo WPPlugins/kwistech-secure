@@ -1,14 +1,14 @@
 === Kwistech Secure ===
 Contributors: kwistech
-Tags: security, hardening, two-factor, login-security, audit-log
+Tags: security, two-factor authentication, login security, limit login attempts, hardening
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.6.0
+Stable tag: 1.6.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Twelve local hardening controls with an audit trail. No account, no telemetry, no third-party requests, nothing to configure elsewhere.
+Two-factor sign-in, login lockout and ten more hardening controls, with an activity log. Free, no account, no tracking.
 
 == Description ==
 
@@ -82,7 +82,8 @@ off. Deleting the plugin removes all of it.
 
 A separate plugin, **Kwistech Secure — Insurance Evidence Pack**, generates a dated PDF and
 JSON report of this site's security posture for an insurance broker. It is sold at
-[kwistech.ca](https://kwistech.ca/kwistech-secure) and is not required for anything here.
+[kwistech.ca](https://kwistech.ca/kwistech-secure), where you can read a full sample report,
+and is not required for anything here.
 
 Everything described on this page is free, works without it, and always will. This plugin
 contains no locked functionality.
@@ -117,6 +118,14 @@ It detects other two-factor plugins and steps aside rather than running a second
 implementation. For firewall and scanning plugins there is no overlap — this one does neither.
 Switch off any individual control that duplicates something you already have.
 
+= My insurer or a client asked how my website is secured. Does this help? =
+
+It helps you put common controls in place, such as two-factor sign-in for administrators, and
+the dashboard shows which ones are on. The activity log records who changed a setting and
+when. It covers your WordPress site only: questions about email, laptops, staff or your
+network need answers from elsewhere, and no plugin can promise that an insurer will be
+satisfied.
+
 = Does it slow the site down? =
 
 The hardening controls are filters and capability checks with no database work on a normal
@@ -139,7 +148,23 @@ never edits that file.
 Yes, deliberately. No minified files, no bundled dependencies, no build step, no obfuscation.
 A security plugin you cannot read is a security plugin you cannot check.
 
+== Screenshots ==
+
+1. The dashboard. Every control with its current state, read live from the site rather than
+   from what you switched on -- a control can be enabled and still report that it is not
+   doing anything, and it says so.
+2. The hardening screen. Each control explains what it does, what it costs you, and what it
+   does not protect against.
+3. The activity log. Append-only, with the old and new value of every change, who made it
+   and from where. It cannot be edited or deleted from the admin.
+
 == Changelog ==
+
+= 1.6.1 =
+* Fixed the dashboard stating "Nine local hardening controls" while listing twelve. The
+  sentence had been left behind when 1.4.0 added three controls. It is now counted from the
+  control registry rather than written into the copy, so it cannot drift again.
+* Added captions for the screenshots in the plugin directory.
 
 = 1.6.0 =
 * Every option, user meta key, database table and scheduled job this plugin stores has moved
@@ -232,6 +257,10 @@ A security plugin you cannot read is a security plugin you cannot check.
 * Initial release.
 
 == Upgrade Notice ==
+
+= 1.6.1 =
+Corrects the number of controls stated on the dashboard. No change to any hardening control,
+setting or stored data.
 
 = 1.6.0 =
 Renames every stored option, table and scheduled job to a longer, directory-compliant prefix.
