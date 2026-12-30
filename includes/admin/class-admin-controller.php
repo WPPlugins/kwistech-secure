@@ -31,6 +31,7 @@ final class Admin_Controller {
 
 	public const MENU_SLUG      = 'kwistech-secure-dashboard';
 	public const HARDENING_SLUG = 'kwistech-secure-hardening';
+	public const REPORT_SLUG    = 'kwistech-secure-report';
 	public const QUESTIONS_SLUG = 'kwistech-secure-questions';
 	public const ACTIVITY_SLUG  = 'kwistech-secure-activity';
 	public const SETTINGS_SLUG  = 'kwistech-secure-settings';
@@ -68,6 +69,7 @@ final class Admin_Controller {
 		$pages = array(
 			self::MENU_SLUG      => array( __( 'Dashboard', 'kwistech-secure' ), 'render_dashboard' ),
 			self::HARDENING_SLUG => array( __( 'Hardening', 'kwistech-secure' ), 'render_hardening' ),
+			self::REPORT_SLUG    => array( __( 'Site Report', 'kwistech-secure' ), 'render_report' ),
 			self::QUESTIONS_SLUG => array( __( 'Insurance Questions', 'kwistech-secure' ), 'render_questions' ),
 			self::ACTIVITY_SLUG  => array( __( 'Activity Log', 'kwistech-secure' ), 'render_activity' ),
 			self::SETTINGS_SLUG  => array( __( 'Settings', 'kwistech-secure' ), 'render_settings' ),
@@ -103,6 +105,16 @@ final class Admin_Controller {
 	public function render_hardening(): void {
 		Guard::authorize_read();
 		Hardening_Page::render();
+	}
+
+	/**
+	 * One-page report of this site, for a client.
+	 *
+	 * @return void
+	 */
+	public function render_report(): void {
+		Guard::authorize_read();
+		Report_Page::render();
 	}
 
 	/**

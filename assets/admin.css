@@ -401,6 +401,140 @@
 	}
 }
 
+/* ---------------------------------------------------------- site report */
+
+.kwistech-secure-report-fields {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0 1.5rem;
+}
+
+.kwistech-secure-report-fields p {
+	flex: 1 1 16rem;
+	margin: 0.5rem 0;
+}
+
+.kwistech-secure-report-fields label {
+	display: block;
+	font-weight: 600;
+	margin-bottom: 0.25rem;
+}
+
+.kwistech-secure-report-fields input {
+	width: 100%;
+}
+
+.kwistech-secure-report__title {
+	margin: 0 0 1rem;
+	font-size: 1.5rem;
+	line-height: 1.3;
+}
+
+.kwistech-secure-report__facts {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.75rem 2rem;
+	margin: 0 0 1.25rem;
+}
+
+.kwistech-secure-report__facts dt {
+	color: var(--kwistech-secure-ink-soft);
+}
+
+.kwistech-secure-report__facts dd {
+	margin: 0;
+	font-weight: 600;
+	overflow-wrap: anywhere;
+}
+
+/* WordPress gives buttons a display of their own, which wins over the hidden attribute. */
+.kwistech-secure-report-wrap [hidden] {
+	display: none !important;
+}
+
+.kwistech-secure-report__controls {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+	gap: 0.5rem 1.5rem;
+	margin: 0 0 1.25rem;
+	padding: 0;
+	list-style: none;
+}
+
+.kwistech-secure-report__controls li {
+	display: flex;
+	gap: 0.6rem;
+	align-items: baseline;
+	margin: 0;
+}
+
+.kwistech-secure-report__controls .kwistech-secure-chip {
+	flex: none;
+}
+
+@media (max-width: 400px) {
+	.kwistech-secure-report .kwistech-secure-table th,
+	.kwistech-secure-report .kwistech-secure-table td {
+		padding: 0.5rem 0.35rem;
+		overflow-wrap: anywhere;
+	}
+
+	.kwistech-secure-report .kwistech-secure-chip {
+		white-space: normal;
+	}
+}
+
+@media print {
+	/* The report alone. This rule needs no :has(), so the add-on sentence never prints. */
+	.kwistech-secure-report-wrap > :not(.kwistech-secure-report) {
+		display: none !important;
+	}
+
+	/* No menu, toolbar, footer or messages from other plugins. */
+	body:has(.kwistech-secure-report) :is(#adminmenumain, #wpadminbar, #wpfooter, #wpbody-content > :not(.kwistech-secure-wrap)) {
+		display: none !important;
+	}
+
+	html.wp-toolbar:has(.kwistech-secure-report) {
+		padding-top: 0;
+	}
+
+	body:has(.kwistech-secure-report) :is(#wpwrap, #wpcontent, #wpbody, #wpbody-content) {
+		min-height: 0;
+		height: auto;
+		margin: 0;
+		padding: 0;
+	}
+
+	.kwistech-secure-report-wrap {
+		margin: 0;
+	}
+
+	.kwistech-secure-report h3 {
+		margin: 0.75rem 0 0.4rem;
+	}
+
+	.kwistech-secure-report p {
+		margin: 0.4rem 0;
+	}
+
+	.kwistech-secure-report {
+		margin: 0;
+		padding: 0;
+		border: 0;
+		box-shadow: none;
+	}
+
+	.kwistech-secure-report__controls {
+		grid-template-columns: 1fr 1fr;
+	}
+
+	.kwistech-secure-report tr,
+	.kwistech-secure-report li {
+		break-inside: avoid;
+	}
+}
+
 /* ------------------------------------------------------- add-on notice */
 
 /*

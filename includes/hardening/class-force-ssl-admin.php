@@ -1,12 +1,12 @@
 <?php
 /**
- * Control 2 — force SSL for wp-admin, but only when HTTPS already works.
+ * Control 2 — force SSL for wp-admin, but only when HTTPS appears to work.
  *
- * The "only when HTTPS already works" qualifier is the entire safety story. Setting
+ * The "only when HTTPS appears to work" qualifier is the entire safety story. Setting
  * `FORCE_SSL_ADMIN` on a site with no working certificate produces an infinite redirect and
  * an admin who cannot log in to undo it. So this control refuses to act unless it can see
  * evidence the site is genuinely reachable over HTTPS: the site address is https, or the
- * current request arrived over TLS.
+ * current request arrived over TLS. It does not test the certificate itself.
  *
  * @package Kwistech\Secure
  */
@@ -42,7 +42,7 @@ final class Force_Ssl_Admin extends Control {
 	 * {@inheritDoc}
 	 */
 	public function description(): string {
-		return __( 'Applied only when the site already works over HTTPS, so it cannot lock you out of a site without a certificate.', 'kwistech-secure' );
+		return __( 'Applied only when this site appears to work over HTTPS, to avoid a redirect loop on a site without a certificate.', 'kwistech-secure' );
 	}
 
 	/**

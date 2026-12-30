@@ -118,12 +118,35 @@ final class Login_Slug extends Control {
 	}
 
 	/**
+	 * The path of an address, without a slash at the end: '/blog' for `https://example.com/blog/`.
+	 *
+	 * @param string $url Full address.
+	 * @return string
+	 */
+	private static function path_of( string $url ): string {
+		return untrailingslashit( (string) wp_parse_url( $url, PHP_URL_PATH ) );
+	}
+
+	/**
+	 * Is this request for the given custom address?
+	 *
+	 * Compared with the whole address, because a site can live in a folder.
+	 *
+	 * @param string $slug Custom address, already sanitised.
+	 * @return bool
+	 */
+	private static function is_request_for( string $slug ): bool {
+		return '' !== $slug && untrailingslashit( Request::path() ) === self::path_of( home_url( '/' . $slug . '/' ) );
+	}
+
+	/**
 	 * {@inheritDoc}
 	 */
 	public function register(): void {
 		// The probe answers even when the control is off — that is the whole point, it runs
-		// before the setting is saved.
-		add_action( 'plugins_loaded', array( $this, 'maybe_answer_probe' ), 1 );
+		// before the setting is saved. Not priority 1: the plugin starts there, and WordPress
+		// skips what is added to the priority it is running, so the probe never got an answer.
+		add_action( 'plugins_loaded', array( $this, 'maybe_answer_probe' ), 2 );
 
 		if ( ! $this->is_enabled() ) {
 			return;
@@ -154,17 +177,20 @@ final class Login_Slug extends Control {
 	 * @return void
 	 */
 	public function route_request(): void {
-		$path = untrailingslashit( Request::path() );
-		$slug = self::slug();
+		if ( self::is_request_for( self::slug() ) ) {
+			// wp-login.php, and much of core, branches on $pagenow, from the first hooks on.
+			$GLOBALS['pagenow'] = 'wp-login.php'; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited
 
-		if ( '/' . $slug === $path ) {
-			$this->serve_login_page();
+			// Last on `wp_loaded`, where a direct request for wp-login.php starts too. Any earlier
+			// and constants, the theme and other plugins are missing: the sign-in form then
+			// ended in a 500 error.
+			add_action( 'wp_loaded', array( $this, 'serve_login_page' ), PHP_INT_MAX );
 
 			return;
 		}
 
 		// Block the default entry point for signed-out visitors only.
-		if ( '/wp-login.php' === $path && ! is_user_logged_in() ) {
+		if ( untrailingslashit( Request::path() ) === self::path_of( site_url( '/wp-login.php' ) ) && ! is_user_logged_in() ) {
 			$this->not_found();
 		}
 	}
@@ -178,16 +204,13 @@ final class Login_Slug extends Control {
 	 *
 	 * @return void
 	 */
-	private function serve_login_page(): void {
+	public function serve_login_page(): void {
 		// These must be declared global *and left bound*. wp-login.php is included inside
 		// this method, so its top-level assignments land in this function's scope; core
 		// helpers such as login_header() then read them via `global $error`. Without the
 		// declaration below the two would be different variables and error messages would
 		// silently vanish. Do not "tidy" this by unsetting them.
 		global $pagenow, $error, $interim_login, $action, $user_login;
-
-		// wp-login.php, and much of core, branches on $pagenow.
-		$pagenow = 'wp-login.php'; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited
 
 		// Not our constant to prefix: this is WordPress's own, and wp-login.php defines it
 		// on every normal request. Serving the login form from a different URL means we have
@@ -280,11 +303,21 @@ final class Login_Slug extends Control {
 	/**
 	 * Rewrite redirects that would send someone to the hidden default path.
 	 *
+	 * Core redirects to a bare `wp-login.php?checkemail=confirm` after a reset request, and
+	 * wp_safe_redirect() completes it from the current address. On the custom address that gave
+	 * `/my-door/my-door/`, so an address without a host is built anew.
+	 *
 	 * @param string $location Redirect target.
 	 * @return string
 	 */
 	public function filter_redirect( $location ): string {
-		return $this->swap_login_path( (string) $location );
+		$location = (string) $location;
+
+		if ( '' !== self::slug() && 1 === preg_match( '#^(?:/(?:[^?\#]*/)?)?wp-login\.php(\?.*)?$#s', $location, $parts ) ) {
+			return self::login_url() . ( $parts[1] ?? '' );
+		}
+
+		return $this->swap_login_path( $location );
 	}
 
 	/**
@@ -303,6 +336,10 @@ final class Login_Slug extends Control {
 		if ( '' === $slug ) {
 			return $url;
 		}
+
+		// WordPress can live in a folder of its own (`/wp/wp-login.php`), but the custom address
+		// belongs to the site's address. What is left is an address inside another one's query.
+		$url = str_replace( self::path_of( site_url( '/wp-login.php' ) ), self::path_of( home_url( '/' . $slug . '/' ) ) . '/', $url );
 
 		return str_replace( 'wp-login.php', $slug . '/', $url );
 	}
@@ -368,7 +405,7 @@ final class Login_Slug extends Control {
 			return;
 		}
 
-		if ( untrailingslashit( Request::path() ) !== '/' . $probe['slug'] ) {
+		if ( ! is_string( $probe['slug'] ) || ! self::is_request_for( $probe['slug'] ) ) {
 			return;
 		}
 

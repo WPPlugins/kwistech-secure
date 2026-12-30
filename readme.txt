@@ -1,20 +1,40 @@
 === Kwistech Secure ===
 Contributors: kwistech
-Tags: security, two-factor authentication, login security, limit login attempts, hardening
+Tags: security report, client report, two-factor authentication, login security, hardening
 Requires at least: 6.2
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.7.0
+Stable tag: 1.8.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Two-factor sign-in, login lockout, ten more hardening controls and a cyber insurance checklist. Free, no account, no tracking.
+One-page security report for your clients, plus two-factor sign-in, login lockout and ten more protections. Free, no account, no tracking.
 
 == Description ==
 
-Kwistech Secure hardens a WordPress site using only what WordPress already gives you. It is
-not a firewall, not a malware scanner, and not a service — everything it does happens on your
-own server, and it never contacts anybody.
+Kwistech Secure protects a WordPress site and gives you a one-page security report to show for
+it. Print the report or save it as a PDF for a client, a manager or your own records.
+
+It is made for people who look after websites for others: web designers, freelancers and small
+agencies. It works just as well on your own site. There is no account, no dashboard elsewhere
+and nothing to connect.
+
+**The site report** shows, on one page:
+
+* whether every administrator needs a code to sign in
+* whether WordPress, plugin and theme updates are waiting
+* how many administrator accounts exist, and how many have not signed in for 90 days (up to 200
+  accounts are checked)
+* whether the site uses an encrypted connection
+* the state of all twelve protections below
+* what the report does not cover
+
+You can add who it is for and who prepared it before printing. Usernames, email addresses,
+version numbers, other sign-in plugins and a custom sign-in address are left out, because reports get forwarded. When
+the plugin cannot confirm something, the report says unknown.
+
+Everything happens on your own server, using what WordPress already gives you. This is not a
+firewall, not a malware scanner and not a service.
 
 **Twelve controls, each independently switchable, each logged when it changes:**
 
@@ -22,9 +42,11 @@ own server, and it never contacts anybody.
   an existing 2FA plugin and stays out of the way rather than fighting it.
 * **Login rate limiting** — counts failures by IP address *and* by username, so a password
   sprayed across many accounts from one host and one account attacked from a botnet are both
-  caught. Usernames are stored only as a salted hash.
-* **Non-enumerating login errors** — one identical message for every failure, on the sign-in
-  form and the password-reset form alike, so neither confirms which usernames exist.
+  caught. Usernames are stored only as a salted hash. A separate setting gives a
+  wrong username and a wrong password the same message, and the password-reset form the same
+  answer whether or not the account exists.
+* **HTTPS for wp-admin and sign-in** — applied only when this site appears to work over HTTPS,
+  to avoid a redirect loop on a site without a certificate.
 * **Custom sign-in address** — moves `/wp-login.php`. Tests the new address before saving it
   and provides a break-glass constant, because the obvious way to implement this is also the
   obvious way to lock yourself out.
@@ -85,8 +107,9 @@ off. Deleting the plugin removes all of it.
 
 = Optional paid add-on =
 
-A separate plugin, **Kwistech Secure — Insurance Evidence Pack**, generates a dated PDF and
-JSON report of this site's security posture for an insurance broker. It is sold at
+A separate plugin, **Kwistech Secure — Insurance Evidence Pack**, makes a longer, dated
+PDF and a matching JSON file. It also lists the accounts, the backup details you enter and the
+exceptions you accepted, for a client, an insurer or a broker. One licence covers one site. It is sold at
 [kwistech.ca](https://kwistech.ca/kwistech-secure), where you can read a full sample report,
 and is not required for anything here.
 
@@ -122,6 +145,17 @@ If you are locked out anyway, add `define( 'KWISTECH_SECURE_DISABLE_LOGIN_SLUG',
 It detects other two-factor plugins and steps aside rather than running a second
 implementation. For firewall and scanning plugins there is no overlap — this one does neither.
 Switch off any individual control that duplicates something you already have.
+
+= Can I give the report to my clients? =
+
+Yes, that is what it is for. Open **Kwistech Secure → Site Report**, type who it is for and who
+prepared it, then print it or choose "Save as PDF". The names are not saved. The report describes
+the website at that moment, so make a new one each time.
+
+= Is the free report a trial of the paid one? =
+
+No. It is complete, has no watermark and does not expire. The paid add-on is a different, longer
+document.
 
 = My insurer or a client asked how my website is secured. Does this help? =
 
@@ -163,8 +197,25 @@ A security plugin you cannot read is a security plugin you cannot check.
    does not protect against.
 3. The activity log. Append-only, with the old and new value of every change, who made it
    and from where. It cannot be edited or deleted from the admin.
+4. The site report. One page to print or save as a PDF for a client.
 
 == Changelog ==
+
+= 1.8.0 =
+* New **Site Report** screen. One page that shows how the site is protected today, to print or
+  save as a PDF for a client. It is free and complete, saves nothing and contacts nobody.
+* It leaves out usernames, email addresses, version numbers and a custom sign-in address.
+* The screen ends with a short note and a link about the paid add-on. It is not printed, and it
+  is hidden if you have the add-on or have chosen "do not show this again".
+* Fixed: WordPress's password-reset form still showed whether an account exists, although the
+  setting "one identical message" promised otherwise. A known and an unknown name now get the
+  same answer. While that setting is on, the activity log says when a reset email was not sent.
+* Fixed: the settings form refused a custom sign-in address even when it worked, because its test
+  of the address never got an answer. A site in a folder such as `example.com/blog` works too.
+* Fixed: with a custom sign-in address, the sign-in form and the link in a password-reset email
+  opened an error page. If that locked you out, see "Will this lock me out?" for the line that
+  brings `/wp-login.php` back, then update.
+* Fixed: a refusal of a password reset by another plugin could be ignored. It now counts.
 
 = 1.7.0 =
 * New **Insurance Questions** screen. It lists seven things cyber insurers often ask about a
@@ -272,6 +323,10 @@ A security plugin you cannot read is a security plugin you cannot check.
 
 == Upgrade Notice ==
 
+= 1.8.0 =
+Fixes the custom sign-in address, which could open an error page, and the password-reset form,
+which showed whether an account exists. Adds a free one-page site report for clients.
+
 = 1.7.0 =
 Adds a free screen showing how this site would answer common cyber insurance questions. No
 change to any hardening control, setting or stored data.
@@ -282,10 +337,8 @@ setting or stored data.
 
 = 1.6.0 =
 Renames every stored option, table and scheduled job to a longer, directory-compliant prefix.
-Your settings, audit log and two-factor enrolment are migrated automatically on the first
-wp-admin page load after upgrading -- nothing to do by hand. If you query this plugin's data
-from your own code, the names have changed; see the changelog. Update the paid add-on to 1.2.0
-at the same time if you use it.
+Your data is migrated automatically on the first wp-admin page load. If your own code reads this
+plugin's data, see the changelog. Update the paid add-on too if you use it.
 
 = 1.5.0 =
 Adds a dismissible notice on this plugin's own screens describing the paid evidence-pack

@@ -11,9 +11,11 @@
  * The username is stored as a salted HMAC, never in the clear, so a leaked attempts table is
  * not a list of valid logins (SSDLC §3.8, C1.1).
  *
- * Enumeration: when `login_generic_errors` is on, every failure returns the same message. WP
+ * Enumeration: when `login_generic_errors` is on, a wrong username and a wrong password return
+ * the same message. WP
  * core otherwise distinguishes "unknown username" from "wrong password", which tells an
- * attacker exactly which half to keep guessing.
+ * attacker exactly which half to keep guessing. The password-reset form gives the same answer
+ * for every account name too. The time an answer takes can still differ (threat model, R-14).
  *
  * @package Kwistech\Secure
  */
@@ -79,8 +81,8 @@ final class Login_Lockout extends Control {
 			add_filter( 'login_errors', array( $this, 'genericise_login_error' ), 100 );
 			add_filter( 'wp_login_errors', array( $this, 'genericise_wp_login_errors' ), 100 );
 			// Password reset leaks the same fact by a different door.
-			add_filter( 'lostpassword_errors', array( $this, 'genericise_lostpassword_errors' ), 100 );
-			add_filter( 'allow_password_reset', array( $this, 'suppress_reset_key_disclosure' ), 100, 2 );
+			add_action( 'lost_password', array( $this, 'hide_reset_outcome' ), 100 );
+			add_filter( 'allow_password_reset', array( $this, 'plain_reset_refusal' ), 100 );
 		}
 
 		if ( ! $this->is_enabled() ) {
@@ -407,36 +409,80 @@ final class Login_Lockout extends Control {
 	}
 
 	/**
-	 * Do not confirm whether an account exists on the lost-password form.
+	 * Answer a password-reset request the same way whether or not the account exists.
 	 *
-	 * @param WP_Error|mixed $errors Error object.
-	 * @return WP_Error|mixed
+	 * Core sends a real account to the "check your email" page and shows the form again for an
+	 * unknown one, so the page alone gives the answer away, whatever its message says. Core adds
+	 * the "no account" error after its last filter on the errors, which is why this runs on the
+	 * action just before the form is printed. Only wp-login.php is covered: resets started by
+	 * an administrator or on another plugin's own page are untouched.
+	 *
+	 * @param WP_Error|mixed $errors Errors from core's reset attempt.
+	 * @return void
 	 */
-	public function genericise_lostpassword_errors( $errors ) {
-		if ( ! is_wp_error( $errors ) || ! $errors->has_errors() ) {
-			return $errors;
+	public function hide_reset_outcome( $errors = null ): void {
+		$method = isset( $_SERVER['REQUEST_METHOD'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REQUEST_METHOD'] ) ) : '';
+
+		if ( 'POST' !== $method || ! is_wp_error( $errors ) || 'wp-login.php' !== ( $GLOBALS['pagenow'] ?? '' ) ) {
+			return;
 		}
 
-		if ( in_array( 'invalidcombo', $errors->get_error_codes(), true ) ) {
-			// Returning an empty error set makes core proceed to the "check your email"
-			// confirmation without having sent anything — identical output either way.
-			return new WP_Error();
+		if ( in_array( 'retrieve_password_email_failure', $errors->get_error_codes(), true ) ) {
+			// Only an existing account gets this far, so the visitor may not see it. The owner has to.
+			Audit_Log::record( 'login.reset_email_failed' );
 		}
 
-		return $errors;
+		if ( ! self::strip_account_errors( $errors ) ) {
+			return;
+		}
+
+		// The same target as core's own success path in wp-login.php, including `redirect_to`. Any
+		// check that core lacks would make the two answers differ, for example for a list.
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended, WordPress.Security.ValidatedSanitizedInput -- core's reset form has no nonce, and wp_safe_redirect() sanitises and keeps to this site.
+		$target = ! empty( $_REQUEST['redirect_to'] ) ? $_REQUEST['redirect_to'] : 'wp-login.php?checkemail=confirm';
+
+		wp_safe_redirect( $target );
+		exit;
 	}
 
 	/**
-	 * Pass-through kept so the reset path is explicit rather than accidentally filtered.
+	 * Remove the reset errors that depend on whether the account exists.
 	 *
-	 * @param bool $allow   Whether reset is allowed.
-	 * @param int  $user_id User being reset.
+	 * @param WP_Error $errors Errors from core's reset attempt; changed in place.
+	 * @return bool True when nothing else was wrong, so the visitor gets the normal confirmation.
+	 */
+	public static function strip_account_errors( WP_Error $errors ): bool {
+		$account = array(
+			'invalid_email',                   // No such address.
+			'invalidcombo',                    // No such account.
+			'no_password_reset',               // The account exists, but may not reset.
+			'no_password_key_update',          // The account exists, but its key was not saved.
+			'retrieve_password_email_failure', // The account exists, but the email was not sent.
+		);
+
+		if ( array() === array_intersect( $account, $errors->get_error_codes() ) ) {
+			return false;
+		}
+
+		// The last two are added by core from `?error=` in the address, so a visitor could use
+		// them to keep the form on screen for unknown accounts only.
+		foreach ( array_merge( $account, array( 'invalidkey', 'expiredkey' ) ) as $code ) {
+			$errors->remove( $code );
+		}
+
+		return ! $errors->has_errors();
+	}
+
+	/**
+	 * Turn another plugin's refusal of a reset into core's plain "not allowed".
+	 *
+	 * A refusal may be a WP_Error with its own code, which would show that the account exists.
+	 *
+	 * @param bool|WP_Error $allow Whether reset is allowed.
 	 * @return bool
 	 */
-	public function suppress_reset_key_disclosure( $allow, $user_id = 0 ): bool {
-		unset( $user_id );
-
-		return (bool) $allow;
+	public function plain_reset_refusal( $allow ): bool {
+		return ! is_wp_error( $allow ) && (bool) $allow;
 	}
 
 	/*

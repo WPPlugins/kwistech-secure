@@ -3,7 +3,8 @@
  *
  * Progressive enhancement only. Every form on every screen works with JavaScript disabled;
  * this file adds a confirmation step to the two changes that can lock an administrator out
- * of their own site, and nothing else.
+ * of their own site, and prints the site report. That button and the two
+ * name fields stay hidden without JavaScript; the browser's own print command still works.
  *
  * No third-party libraries, no network requests, no analytics.
  */
@@ -46,6 +47,32 @@
 			if ( 'kwistech_secure_totp_disable' === action.value ) {
 				confirmBeforeSubmit( form, 'This removes two-factor authentication from your account. Continue?' );
 			}
+		} );
+
+		var printButton = document.querySelector( '[data-kwistech-secure-print]' );
+
+		if ( printButton ) {
+			Array.prototype.forEach.call( document.querySelectorAll( '[data-kwistech-secure-needs-js]' ), function ( element ) {
+				element.hidden = false;
+			} );
+			printButton.addEventListener( 'click', function () {
+				window.print();
+			} );
+		}
+
+		// Names typed for the report are copied as text, never as HTML, and kept nowhere.
+		Array.prototype.forEach.call( document.querySelectorAll( '[data-kwistech-secure-report]' ), function ( field ) {
+			var row = document.querySelector( '[data-kwistech-secure-report-row="' + field.getAttribute( 'data-kwistech-secure-report' ) + '"]' );
+
+			function copy() {
+				var value = field.value.trim();
+
+				row.querySelector( 'dd' ).textContent = value;
+				row.hidden = '' === value;
+			}
+
+			field.addEventListener( 'input', copy );
+			copy(); // A browser may refill the field after a reload.
 		} );
 
 		// Trim whitespace pasted around a one-time code so a stray space is not a failure.

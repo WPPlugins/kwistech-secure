@@ -15,6 +15,7 @@
  *     text link, where "can I have this in writing?" is the reader's own next question. It is
  *     page text, not a notice, and `is_wanted()` hides it in every case that hides the notice,
  *     including after "do not show this again".
+ *     Since 1.8.0 the site report screen ends the same way, on screen only: it is never printed.
  *   - **Four lines.** A heading, one sentence, one call to action and a dismiss control. The
  *     1.5.0 version of this notice was scoped correctly but ran to a heading, two paragraphs,
  *     a four-item list and a price paragraph on all four of this plugin's screens.
@@ -206,7 +207,7 @@ final class Addon_Notice {
 				<strong><?php esc_html_e( 'Add-on available: Insurance Evidence Pack', 'kwistech-secure' ); ?></strong>
 			</p>
 			<p>
-				<?php esc_html_e( 'Turns what this plugin already records into a dated PDF for insurers, brokers and enterprise clients. $149 CAD per site per year.', 'kwistech-secure' ); ?>
+				<?php esc_html_e( 'Turns what this plugin already records into a dated PDF for clients, insurers and brokers. $149 CAD per site per year.', 'kwistech-secure' ); ?>
 			</p>
 			<?php // A form is flow content and cannot sit inside a <p>; a sibling keeps the markup valid and the control reachable by keyboard. ?>
 			<p>
